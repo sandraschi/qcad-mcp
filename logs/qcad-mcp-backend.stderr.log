@@ -1,0 +1,7 @@
+[11/11/26 22:58:44] WARNING  OpenAPI schema has no paths defined. parser.py:668
+INFO:     Started server process [181036]
+INFO:     Waiting for application startup.
+2026-11-11 22:58:45,025 - qcad-mcp - INFO - QCAD Pro GUI launched: C:\Program Files\QCAD\qcad.exe
+2026-11-11 22:58:45,352 - qcad-mcp - INFO - QCAD MCP startup - ezdxf 1.4.3, QCAD Pro 3.32.9 (running), depot: C:\Users\sandr\AppData\Local\qcad-mcp\depot
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:11966 (Press CTRL+C to quit)
