@@ -1,0 +1,4 @@
+INFO:     127.0.0.1:63155 - "GET /api/v1/files HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63156 - "GET /api/v1/settings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63159 - "GET /api/v1/files HTTP/1.1" 200 OK
+INFO:     127.0.0.1:63160 - "GET /api/v1/settings HTTP/1.1" 200 OK
