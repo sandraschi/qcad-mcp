@@ -1,6 +1,6 @@
 [project]
 name = "qcad-mcp"
-version = "0.5.0"
+version = "0.5.1"
 description = "QCAD 2D CAD automation: DXF/DWG floor plans to SVG and STL, via MCP tools and REST"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -56,7 +56,8 @@ ignore = ["S101", "S106", "RUF012", "S603", "S607", "S324", "E402"]
 "src/qcad_mcp/server.py" = ["E501", "S603"]
 "src/qcad_mcp/services/*.py" = ["S603", "S607"]
 "tests/**/*.py" = ["E501", "S101", "T20"]
-"scripts/**" = ["E501", "S310", "T20"]
+"scripts/**" = ["E501", "S110", "S112", "S310", "T20"]
+"runtime-hooks/**" = ["S110"]
 
 [tool.coverage.run]
 source = ["qcad_mcp"]

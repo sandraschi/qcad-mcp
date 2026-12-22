@@ -1,7 +1,6 @@
 # PyInstaller runtime hook — seed the opentelemetry_context entry point that a frozen
 # app cannot discover via importlib.metadata. Without this, opentelemetry.context
 # _load_runtime_context() raises StopIteration and fastmcp import crashes.
-import sys
 
 
 def _install_otel_context():
