@@ -195,7 +195,7 @@ export default function AgenticPage() {
 						<div className="bg-[#1e1e26] border border-white/10 rounded-2xl p-4 text-center flex flex-col items-center justify-center">
 							{result.output ? (
 								<a
-									href={`/api/v1/download/${result.output}`}
+									href={`${API_BASE}/api/v1/download/${result.output}`}
 									className="flex items-center gap-1.5 px-3 py-2 bg-amber-600 hover:bg-amber-700 rounded-xl text-white text-sm font-bold"
 								>
 									<Download size={14} /> {result.output}

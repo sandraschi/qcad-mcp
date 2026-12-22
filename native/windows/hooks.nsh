@@ -1,13 +1,9 @@
 ; Installer hooks for qcad-mcp (Tauri NSIS).
-; "Register in AI tools" page + register/unregister come from the fleet include
-; mcp-clients.nsh (vendored from mcp-central-docs by native/build.ps1 - do not edit it here).
-!define MCP_REG_NAME "qcad-mcp"
-!define MCP_REG_EXE "qcad-mcp-backend.exe"
-!include "${__FILEDIR__}\mcp-clients.nsh"
-
-; Fleet Tauri: kill UI + backend before install/uninstall (backend locks resources/*.exe).
+; Stops the app and its backend before install/uninstall: a running backend locks resources\*.exe.
+; mcp-clients.nsh ("Register in AI tools") is not included: without the patched Tauri template its
+; consent page never shows, and a silent install would edit AI client configs unasked.
 !macro KillFleetSidecars
-  DetailPrint "Stopping fleet processes..."
+  DetailPrint "Stopping QCAD MCP processes..."
   ExecWait 'taskkill /F /IM qcad-mcp-backend.exe /T' $0
   ExecWait 'taskkill /F /IM qcad-mcp-native.exe /T' $0
   !if "${INSTALLMODE}" == "currentUser"
@@ -29,10 +25,5 @@
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
-  !insertmacro McpClientsUnregister
   !insertmacro KillFleetSidecars
-!macroend
-
-!macro NSIS_HOOK_POSTINSTALL
-  !insertmacro McpClientsRegister
 !macroend

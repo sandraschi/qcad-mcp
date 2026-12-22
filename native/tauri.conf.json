@@ -1,6 +1,6 @@
 {
   "productName": "QCAD MCP",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "identifier": "ai.fleet.qcad-mcp",
   "build": {
     "frontendDist": "../webapp/dist",
@@ -19,7 +19,7 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:11278 https://tauri.localhost http://tauri.localhost tauri://localhost ipc: http://ipc.localhost; img-src 'self' data: blob: http://127.0.0.1:11278 https:; style-src 'self' 'unsafe-inline'; script-src 'self'"
     }
   },
   "bundle": {
@@ -42,7 +42,10 @@
       "webviewInstallMode": {
         "type": "skip"
       },
-      "nsis": {}
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "./windows/hooks.nsh"
+      }
     }
   },
   "plugins": {

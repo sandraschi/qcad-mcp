@@ -1,6 +1,6 @@
 use std::fs::{self, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
-use std::net::{SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::str::FromStr;
@@ -14,7 +14,11 @@ use tauri::{AppHandle, Emitter, Manager};
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
 const BACKEND_NAME: &str = "qcad-mcp-backend.exe";
-const BACKEND_PORT: u16 = 11966;
+// Operator port (WEBAPP_PORTS qcad-mcp-native), never the dev backend's 11966,
+// so the installed app and start.ps1 can run side by side.
+const BACKEND_PORT: u16 = 11278;
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const BACKEND_TAG: &str = "qcad-mcp-backend-x86_64-pc-windows-msvc.exe";
 const ENV_PORT: &str = "MCP_PORT";
 const ENV_HOST: &str = "MCP_HOST";
@@ -121,24 +125,43 @@ pub fn materialize_backend(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(clean)
 }
 
-fn free_port(_port: u16) -> bool {
-    // Fleet port registry is authoritative — never kill arbitrary PIDs on the port (would kill Docker's wslrelay on 11966).
-    // Only kill stale qcad-mcp processes that we own.
-    #[cfg(windows)]
-    {
-        let img_kill = "Stop-Process -Name 'qcad-mcp-backend' -Force -ErrorAction SilentlyContinue; Get-Process -Name 'qcad-mcp-native' -ErrorAction SilentlyContinue | Where-Object Id -ne __SELF_PID__ | Stop-Process -Force -ErrorAction SilentlyContinue; taskkill /F /IM qcad-mcp-backend.exe /T 2>$null";
-        // free_port runs inside this app: leave its own process out of the kill by image name,
-        // or the app kills itself at every start (TAURI_PRODUCTION_PITFALLS 16 #8).
-        let img_kill_owned = img_kill.replace("__SELF_PID__", &std::process::id().to_string());
-        let img_kill = img_kill_owned.as_str();
-        let _ = Command::new("powershell.exe").args(["-NoProfile", "-Command", img_kill]).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
-        thread::sleep(Duration::from_millis(300));
-    }
-    true
+#[cfg(windows)]
+fn taskkill(args: &[&str]) {
+    use std::os::windows::process::CommandExt;
+    let _ = Command::new("taskkill.exe")
+        .args(args)
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
 }
 
-fn stop_managed_child(state: &BackendProcess) {
+/// Wait until the port can be bound; if it is taken, kill a leftover backend of this app.
+///
+/// Image-name only: never kill whoever owns the port (TAURI_PRODUCTION_PITFALLS.md section 15)
+/// and never this app's own exe (section 16 #8). Only when the port is taken, because the same
+/// exe can be another MCP client's stdio server ("Register in AI tools" in the installer).
+fn free_port(port: u16) -> bool {
+    for attempt in 0..240 {
+        // The same bind the backend is about to do.
+        if TcpListener::bind(("127.0.0.1", port)).is_ok() {
+            return true;
+        }
+        if attempt == 0 {
+            #[cfg(windows)]
+            taskkill(&["/F", "/T", "/IM", BACKEND_NAME]);
+        }
+        thread::sleep(Duration::from_millis(500));
+    }
+    false
+}
+
+/// A onefile backend is two processes, so end the whole tree.
+pub fn stop_managed_child(state: &BackendProcess) {
     if let Some(mut child) = state.0.lock().unwrap().take() {
+        #[cfg(windows)]
+        taskkill(&["/F", "/T", "/PID", &child.id().to_string()]);
         let _ = child.kill();
         let _ = child.wait();
     }
@@ -159,7 +182,7 @@ fn watch_backend_stream<R: std::io::Read + Send + 'static>(stream: R, app: AppHa
 pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
     stop_managed_child(state);
     if !free_port(BACKEND_PORT) {
-        let msg = format!("Could not free port {BACKEND_PORT}");
+        let msg = format!("port {BACKEND_PORT} is held by another program");
         log_line(&app, &msg);
         return Err(msg);
     }
@@ -167,11 +190,10 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
     log_line(&app, &format!("spawning {} on port {}", backend_path.display(), BACKEND_PORT));
 
     let mut command = Command::new(&backend_path);
-    command.env(ENV_PORT, BACKEND_PORT.to_string()).env(ENV_HOST, "127.0.0.1").env(ENV_TAURI, "1").stdout(Stdio::piped()).stderr(Stdio::piped());
+    command.env(ENV_PORT, BACKEND_PORT.to_string()).env(ENV_HOST, "127.0.0.1").env(ENV_TAURI, "1").env("PYTHONUNBUFFERED", "1").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NO_WINDOW);
     }
     let mut child = command.spawn().map_err(|e| format!("Failed to spawn {}: {e}", backend_path.display()))?;

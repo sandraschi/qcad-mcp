@@ -593,7 +593,7 @@ export default function DepotPage() {
 												<Trash2 size={13} />
 											</button>
 											<a
-												href={`/api/v1/depot/${encodeURIComponent(f.name)}`}
+												href={`${API_BASE}/api/v1/depot/${encodeURIComponent(f.name)}`}
 												download
 												onClick={(e) => e.stopPropagation()}
 												className="p-1 text-slate-300 hover:text-emerald-400 rounded"

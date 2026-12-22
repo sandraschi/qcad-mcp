@@ -146,7 +146,7 @@ export default function BatchPage() {
 								<p className="text-sm text-slate-300 truncate">{s.stl}</p>
 								<p className="text-sm text-slate-300">{s.vertices} vertices</p>
 								<a
-									href={`/api/v1/download/${s.stl}`}
+									href={`${API_BASE}/api/v1/download/${s.stl}`}
 									className="inline-flex items-center gap-1 mt-2 text-amber-400 text-sm hover:underline"
 								>
 									<Download size={12} /> STL

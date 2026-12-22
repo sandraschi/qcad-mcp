@@ -224,7 +224,7 @@ export default function BlocksPage() {
 						<div key={f} className="flex items-center gap-2 p-2 rounded-xl bg-white/10 text-sm text-slate-300">
 							<Download size={14} className="text-emerald-400 shrink-0" />
 							<span className="truncate">{f}</span>
-							<a href={`/api/v1/depot/${f}`} className="text-sm text-amber-400 ml-auto shrink-0">
+							<a href={`${API_BASE}/api/v1/depot/${f}`} className="text-sm text-amber-400 ml-auto shrink-0">
 								View in Depot →
 							</a>
 						</div>

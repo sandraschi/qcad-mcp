@@ -16,7 +16,10 @@ function isTauri(): boolean {
 	);
 }
 
-export const API_BASE = isTauri() ? "http://127.0.0.1:11966" : "";
+// The installed app has its own backend port (WEBAPP_PORTS qcad-mcp-native), never the dev 11966.
+const TAURI_BACKEND = "http://127.0.0.1:11278";
+
+export const API_BASE = isTauri() ? TAURI_BACKEND : "";
 
 export function apiPath(path: string): string {
 	return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
