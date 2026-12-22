@@ -1,6 +1,6 @@
 [project]
 name = "qcad-mcp"
-version = "0.5.0"
+version = "0.5.1"
 description = "QCAD MCP server - DXF/DWG floor plans to SVG preview + STL extrusion via MCP tools and REST API"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -17,6 +17,7 @@ dependencies = [
     "beautifulsoup4>=4.14",
     "pillow>=12.2.0",
     "matplotlib>=3.10.9",
+    "psutil>=5.9",
 ]
 
 [project.optional-dependencies]

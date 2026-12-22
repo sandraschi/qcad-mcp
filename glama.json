@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schema/2026",
   "name": "qcad-mcp",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "2D CAD operations via QCAD — floor plans, DXF conversion, SVG preview, STL extrusion, architecture analysis, structural beam analysis, and natural-language CAD workflows",
   "repository": "https://github.com/sandraschi/qcad-mcp",
   "command": "uv",

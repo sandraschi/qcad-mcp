@@ -1,8 +1,8 @@
 {
   "manifest_version": "0.2",
   "name": "qcad-mcp",
-  "version": "0.5.0",
-  "description": "QCAD MCP server — DXF/DWG floor plan operations: SVG preview, STL extrusion, room analysis, beam structural analysis, AutoLISP transpilation, ECMAScript scripting. 26 MCP tools via ezdxf (core) + QCAD Pro (advanced rendering).",
+  "version": "0.5.1",
+  "description": "QCAD MCP server - DXF/DWG floor plan operations: SVG preview, STL extrusion, room analysis, beam structural analysis, AutoLISP transpilation, ECMAScript scripting. 12 MCP tools via ezdxf (core) + QCAD Pro (advanced rendering).",
   "author": {
     "name": "sandraschi"
   },
@@ -22,5 +22,55 @@
         "PYTHONUNBUFFERED": "1"
       }
     }
-  }
+  },
+  "tools": [
+    {
+      "name": "plan",
+      "description": "Core ezdxf ops via op discriminator: info, to_svg, extrude, stack, obj, glb, drawings, export, analyse, create, depot"
+    },
+    {
+      "name": "plan_edit",
+      "description": "Edit ops: convert (DWG<->DXF via QCAD Pro), modify (layers/entities)"
+    },
+    {
+      "name": "plan_annotate",
+      "description": "Annotation ops: dimension, measure, text, hatch, block_insert, array, wall_data, beam_analysis"
+    },
+    {
+      "name": "plan_pro",
+      "description": "QCAD Pro ops: script (ECMAScript), render (hi-fi export), exec (quick snippet)"
+    },
+    {
+      "name": "plan_library",
+      "description": "Library ops: blocks, blocks_download, scripts_search, scripts_download"
+    },
+    {
+      "name": "plan_ai",
+      "description": "AI ops: generate (NL floor plan), agentic (NL workflow), transpile (AutoLISP), sampling (host LLM reason)"
+    },
+    {
+      "name": "plan_bim",
+      "description": "BIM ops: auto_dimension, building_meta, to_ifc_data"
+    },
+    {
+      "name": "qcad",
+      "description": "Server ops: status (QCAD Pro install), help (tool catalog), shutdown (orderly exit)"
+    },
+    {
+      "name": "show_qcad_status_card",
+      "description": "Prefab card: QCAD Pro status"
+    },
+    {
+      "name": "show_depot_card",
+      "description": "Prefab card: depot files"
+    },
+    {
+      "name": "show_beam_analysis_card",
+      "description": "Prefab card: beam analysis results"
+    },
+    {
+      "name": "show_building_meta_card",
+      "description": "Prefab card: building metadata"
+    }
+  ]
 }

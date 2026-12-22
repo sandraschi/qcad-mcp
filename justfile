@@ -3,7 +3,7 @@ import 'scripts/just/fleet.just'
 
 export NAME := "QCAD MCP"
 export DESC := "DXF/DWG floor plans to SVG + STL via MCP tools"
-export VER  := "0.5.0"
+export VER  := "0.5.1"
 export PORT := "11966"
 export HOST := "0.0.0.0"
 

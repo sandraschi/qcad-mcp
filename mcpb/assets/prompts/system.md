@@ -6,7 +6,7 @@ QCAD MCP is a Model Context Protocol server that provides CAD (Computer-Aided De
 
 - **Repository**: sandraschi/qcad-mcp
 - **Ports**: Backend 11966, Frontend 11967
-- **Version**: 0.4.0 (26 tools)
+- **Version**: 0.5.1 (12 MCP tools; the per-operation names below are now `op` values, e.g. `plan(op="info")`)
 - **License**: MIT
 
 ## Architecture
