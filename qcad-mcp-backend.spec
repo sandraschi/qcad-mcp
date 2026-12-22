@@ -49,8 +49,10 @@ for _list in [a.datas, a.binaries, a.zipfiles, a.scripts]:
     _list[:] = [e for e in _list if not (isinstance(e, tuple) and '.dist-info' in str(e[0]))]
 a.datas.extend(_saved)
 
-SKIP = ['torch', 'playwright', 'bitsandbytes', 'llvmlite', 'pyarrow', 'pymupdf', 'grpc', 'numba', 'Cython', 'google', 'azure', 'boto3', 'botocore', 'matplotlib', 'pandas', 'scipy', 'sklearn', 'onnxruntime']
-a.binaries = [b for b in a.binaries if not any(s in b[0].lower() for s in SKIP)]
+# Match the top-level package, not any substring: 'scipy' also hit numpy's own libscipy_openblas64_*.dll,
+# and matplotlib is a real dependency (SVG, PDF and PNG export).
+SKIP = {'torch', 'playwright', 'bitsandbytes', 'llvmlite', 'pyarrow', 'pymupdf', 'grpc', 'numba', 'cython', 'google', 'azure', 'boto3', 'botocore', 'pandas', 'scipy', 'sklearn', 'onnxruntime'}
+a.binaries = [b for b in a.binaries if b[0].replace('\\', '/').split('/')[0].lower() not in SKIP]
 
 pyz = PYZ(a.pure)
 

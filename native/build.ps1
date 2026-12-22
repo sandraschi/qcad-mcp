@@ -90,9 +90,12 @@ if (Test-Path $specFile) {
     $oldHost = $env:MCP_HOST
     $env:MCP_PORT = "$testPort"
     $env:MCP_HOST = "127.0.0.1"
+    $oldTauri = $env:QCAD_TAURI
+    $env:QCAD_TAURI = "1"  # as the desktop app starts it; without it the server opens the QCAD GUI
     $testProc = Start-Process -FilePath $frozenExe -NoNewWindow -PassThru -RedirectStandardError "$Root\dist\pyi-crash.log" -RedirectStandardOutput "$Root\dist\pyi-out.log"
     $env:MCP_PORT = $oldPort
     $env:MCP_HOST = $oldHost
+    $env:QCAD_TAURI = $oldTauri
     $healthy = $false
     for ($i = 0; $i -lt 120 -and -not $testProc.HasExited; $i++) {
         Start-Sleep -Milliseconds 500
