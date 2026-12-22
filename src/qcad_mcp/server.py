@@ -28,7 +28,7 @@ from fastmcp import FastMCP
 from fastmcp.server import create_proxy
 from pydantic import BaseModel, Field
 
-from qcad_mcp.config import DEPOT_DIR, EXT_DXF, OUTPUT_DIR
+from qcad_mcp.config import DEPOT_DIR, EXT_DXF, OUTPUT_DIR, SKILLS_DIR
 from qcad_mcp.helpers import (
     _BLOCK_CATEGORIES,
     _depot_list,
@@ -42,6 +42,7 @@ from qcad_mcp.helpers import (
 )
 from qcad_mcp.services import qcad_pro
 from qcad_mcp.services.apps_routes import register_apps_routes
+from qcad_mcp.services.request_log import LOG_PATH, RequestLog, RequestLogMiddleware
 from qcad_mcp.tools import register_all
 from qcad_mcp.tools.block_tools import plan_blocks, plan_blocks_download
 from qcad_mcp.tools.core_tools import plan_create
@@ -193,7 +194,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+_request_log = RequestLog()
+app.add_middleware(RequestLogMiddleware, log=_request_log)
+
 mcp = FastMCP.from_fastapi(app, name="QCAD MCP")
+# After from_fastapi, which turns every existing route into an MCP tool.
+app.add_api_route(LOG_PATH, _request_log.snapshot, methods=["GET"])
 
 _bridge_proxies = []
 bridge_urls = os.getenv("MCP_BRIDGE_URLS", "")
@@ -297,7 +303,11 @@ async def api_diagnostics():
     tool_count = await _tool_count_async()
     return {
         "success": True,
-        "backend": {"port": 11966, "status": "running", "uptime": int(time.time() - _START_TIME)},
+        "backend": {
+            "port": int(os.environ.get("MCP_PORT", "11966")),
+            "status": "running",
+            "uptime": int(time.time() - _START_TIME),
+        },
         "system": {"cpu_percent": cpu, "memory_percent": mem, "disk_percent": disk},
         "tools": {"total": tool_count},
         "cua_status": {"tesseract_available": False, "window_found": False},
@@ -317,9 +327,8 @@ async def api_shutdown():
 @app.get("/api/skills")
 async def api_skills():
     """Skill listing for skill-first chat: serves skills/*/SKILL.md."""
-    repo_root = Path(__file__).resolve().parents[2]
     out = []
-    for skill_file in sorted((repo_root / "skills").rglob("SKILL.md")):
+    for skill_file in sorted(SKILLS_DIR.rglob("SKILL.md")):
         try:
             text = skill_file.read_text(encoding="utf-8")
         except Exception as e:
@@ -328,7 +337,7 @@ async def api_skills():
         out.append(
             {
                 "name": skill_file.parent.name,
-                "path": skill_file.relative_to(repo_root).as_posix(),
+                "path": skill_file.relative_to(SKILLS_DIR.parent).as_posix(),
                 "content": text,
             }
         )

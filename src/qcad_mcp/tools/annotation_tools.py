@@ -13,7 +13,7 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
-from qcad_mcp.config import DEPOT_DIR, OUTPUT_DIR
+from qcad_mcp.config import DEPOT_DIR, LIBRARIES_DIR, OUTPUT_DIR
 from qcad_mcp.services import qcad_pro
 from qcad_mcp.services.qcad_pro import parse_marker
 
@@ -504,8 +504,7 @@ async def _block_insert_free(file_name: str, inserts: list[dict], output_name: s
     if doc is None:
         return {"success": False, "error": err}
 
-    repo_root = Path(__file__).resolve().parents[3]
-    lib_dirs = [repo_root / "libraries", Path(DEPOT_DIR)]
+    lib_dirs = [LIBRARIES_DIR, Path(DEPOT_DIR)]
     importers: dict[str, Any] = {}
 
     def _ensure_block(name: str) -> bool:
@@ -618,9 +617,8 @@ async def _block_insert_pro(file_name: str, inserts: list[dict], output_name: st
     except Exception:
         have = set()
 
-    repo_root = Path(__file__).resolve().parents[3]
     lib_files: list[str] = []
-    for d in (repo_root / "libraries", Path(DEPOT_DIR)):
+    for d in (LIBRARIES_DIR, Path(DEPOT_DIR)):
         if d.is_dir():
             lib_files.extend(sorted(str(p) for p in d.glob("*.dxf")))
     block_src: dict[str, str] = {}

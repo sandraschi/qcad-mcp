@@ -13,7 +13,8 @@ clients can discover them without the REST /api/skills hop.
 """
 
 import logging
-from pathlib import Path
+
+from qcad_mcp.config import SKILLS_DIR
 
 logger = logging.getLogger("qcad-mcp")
 
@@ -28,10 +29,9 @@ def register_all(mcp):
     try:
         from fastmcp.server.providers.skills import SkillsDirectoryProvider
 
-        skills_dir = Path(__file__).resolve().parents[3] / "skills"
-        if skills_dir.is_dir():
-            mcp.add_provider(SkillsDirectoryProvider(roots=[skills_dir]))
+        if SKILLS_DIR.is_dir():
+            mcp.add_provider(SkillsDirectoryProvider(roots=[SKILLS_DIR]))
         else:
-            logger.debug("Skills dir missing, skipping SkillsDirectoryProvider: %s", skills_dir)
+            logger.debug("Skills dir missing, skipping SkillsDirectoryProvider: %s", SKILLS_DIR)
     except Exception as e:
         logger.debug("SkillsDirectoryProvider unavailable: %s", e)

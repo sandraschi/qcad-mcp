@@ -229,7 +229,7 @@ _BLOCK_CATEGORIES = [
     {"id": "detailing", "label": "Construction Detailing"},
 ]
 
-_BLOCK_HEADERS = {"User-Agent": "qcad-mcp/0.5.0 (MCP server; +https://github.com/sandraschi/qcad-mcp)"}
+_BLOCK_HEADERS = {"User-Agent": "qcad-mcp/0.5.1 (MCP server; +https://github.com/sandraschi/qcad-mcp)"}
 
 
 async def _search_cadblocksfree(query: str, category: str, limit: int) -> list[dict]:
