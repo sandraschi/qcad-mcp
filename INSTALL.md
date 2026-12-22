@@ -1,6 +1,13 @@
 # Installation
 
-## 🚀 Quick Start (recommended)
+## Windows app or Claude Desktop (recommended)
+
+- **Windows desktop app:** download `qcad-mcp-0.5.1-setup.exe` from
+  [Releases](https://github.com/sandraschi/qcad-mcp/releases/latest) and run it. The installer is unsigned: if
+  Windows SmartScreen warns you, click **More info**, then **Run anyway**. Start **QCAD MCP** from the Start menu.
+- **Claude Desktop only:** download `qcad-mcp-0.5.1.mcpb` from the same page and drag it onto Claude.
+
+## From source
 
 ```powershell
 # Install just if you don't have it

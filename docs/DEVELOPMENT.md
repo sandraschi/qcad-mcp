@@ -30,7 +30,7 @@ just test        # pytest (78 tests, ~22 s)
 - `src/qcad_mcp/utils/` — `response.py` (dialogic returns + auto-logging),
   `gh_cli.py` (prompt-free gh subprocess wrapper).
 - `webapp/src/` — React 19 + Vite + Tailwind + Zustand; 18 routes in App.tsx.
-- `native/` — Tauri 2 shell (nsis target,_BACKEND_PORT 11966).
+- `native/` - Tauri 2 shell (nsis target, own BACKEND_PORT 11278).
 - `run_server.py` — PyInstaller/Tauri entry (Gate J isatty shim).
 
 ## Conventions

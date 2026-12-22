@@ -2,6 +2,23 @@
 
 All notable changes to the QCAD MCP server and webapp.
 
+## [0.5.1] - 2026-12-22 Windows installer and corrected registry entry
+
+### Added
+- Windows installer (`qcad-mcp-0.5.1-setup.exe`), the first one since 0.4.0.
+- `GET /api/v1/request-log`: the most recent requests the backend received (used by the installer smoke test).
+
+### Fixed
+- The desktop app closed itself at startup.
+- The desktop app uses its own backend port 11278, so it runs next to a copy started from source (11966).
+- Starting the desktop app no longer stops a `qcad-mcp-backend.exe` that an AI client is using; a leftover
+  backend is stopped only when the port is taken.
+- Download links on the AI Agent, Batch, Blocks and Depot pages work in the desktop app.
+- The bundle and the installer now contain the CAD skill and the furniture block library.
+- The bundle declares `psutil`, so diagnostics report CPU, memory and disk there too.
+- Both manifests list the 12 tools the server has, not the 42 from before 0.5.0.
+- The MCP Registry entry for 0.5.0 has a checksum that does not match its download; 0.5.1 replaces it.
+
 ## [0.5.0] — 2026-10-22 deferred sweep + demo overhaul
 
 BREAKING: 42 discrete MCP tools consolidated into 8 portmanteau tools

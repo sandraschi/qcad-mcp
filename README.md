@@ -17,6 +17,18 @@
 | **Ports** | Backend **11966**, Dashboard **11967** |
 | **Start** | `just bootstrap` then `start.ps1` |
 
+## Install
+
+**Windows desktop app (with the dashboard):** download `qcad-mcp-0.5.1-setup.exe` from
+[Releases](https://github.com/sandraschi/qcad-mcp/releases/latest) and run it. The installer is unsigned, so
+Windows SmartScreen may warn you: click **More info**, then **Run anyway**. The app runs its own backend on
+`127.0.0.1:11278`, so it does not collide with a copy started from source.
+
+**Claude Desktop only:** download `qcad-mcp-0.5.1.mcpb` from the same page and drag it onto Claude, or use the
+[one-line install](#install-claude-desktop-windows).
+
+QCAD Professional is optional; it is needed for DWG conversion, scripts and native rendering.
+
 ## MCP Tools
 
 v0.5.0 portmanteau surface: each tool takes an `op` discriminator plus the op's
@@ -107,7 +119,7 @@ All CAD files are stored in a persistent depot at `%LOCALAPPDATA%\qcad-mcp\depot
 ## Quick Start
 
 ```powershell
-just bootstrap   # uv sync + bun install
+just bootstrap   # Python and webapp dependencies
 start.ps1        # kills zombies, starts backend + frontend, opens browser
 ```
 
