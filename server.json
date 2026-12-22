@@ -11,7 +11,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/sandraschi/qcad-mcp/releases/download/v0.5.1/qcad-mcp-0.5.1.mcpb",
-      "fileSha256": "47dad5e7350c46a88cd5dad11c84abfa6d7e61e0c47e9ca06aa8efa07c9c61a1",
+      "fileSha256": "2dd880ada4cc9757089c192f8f87a40c494093d2b521b3fff8489b9cb876c6a1",
       "transport": {
         "type": "stdio"
       }
