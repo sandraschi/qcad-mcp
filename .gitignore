@@ -25,3 +25,4 @@ mcpb/src/
 *.bak-*
 *.bak_*
 logs/
+cua-reports/

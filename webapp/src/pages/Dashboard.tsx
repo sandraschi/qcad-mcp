@@ -1,6 +1,7 @@
 import { BarChart3, Box, Database, FileText, Layers, Ruler } from "lucide-react";
 import { useEffect, useState } from "react";
 import { API_BASE } from "../lib/api";
+import { useConnection } from "../store/connection";
 
 interface StatusData {
 	ezdxf_version: string;
@@ -19,7 +20,11 @@ export default function Dashboard() {
 		outputs: 0,
 	});
 
+	const connected = useConnection((s) => s.state === "connected");
+
 	useEffect(() => {
+		// The installed app shows this page before its backend is up.
+		if (!connected) return;
 		fetch(API_BASE + "/api/v1/status")
 			.then((r) => r.json())
 			.then(setStatus)
@@ -33,7 +38,7 @@ export default function Dashboard() {
 				}),
 			)
 			.catch(() => {});
-	}, []);
+	}, [connected]);
 
 	return (
 		<div className="space-y-6" data-testid="dashboard">

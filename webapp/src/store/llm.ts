@@ -2,9 +2,9 @@ import { create } from "zustand";
 import { API_BASE } from "../lib/api";
 
 export interface ProviderState {
+	id: string;
 	name: string;
 	endpoint: string;
-	modelsPath: string;
 	status: "probing" | "detected" | "not_found";
 	models: string[];
 }
@@ -27,9 +27,9 @@ const PROVIDER_KEY = "llm_provider";
 const MODEL_KEY = "llm_model";
 
 const PROVIDERS = [
-	{ name: "Ollama", endpoint: "http://127.0.0.1:11434", modelsPath: "/api/tags" },
-	{ name: "LM Studio", endpoint: "http://127.0.0.1:1234", modelsPath: "/v1/models" },
-	{ name: "vLLM", endpoint: "http://127.0.0.1:8000", modelsPath: "/v1/models" },
+	{ id: "ollama", name: "Ollama", endpoint: "http://127.0.0.1:11434" },
+	{ id: "lmstudio", name: "LM Studio", endpoint: "http://127.0.0.1:1234" },
+	{ id: "vllm", name: "vLLM", endpoint: "http://127.0.0.1:8000" },
 ];
 
 function storageGet(key: string): string {
@@ -49,24 +49,19 @@ function storageSet(key: string, value: string) {
 	}
 }
 
-async function probeEndpoint(p: { endpoint: string; modelsPath: string }): Promise<boolean> {
-	try {
-		const r = await fetch(`${p.endpoint}${p.modelsPath}`, { signal: AbortSignal.timeout(3000) });
-		return r.ok;
-	} catch {
-		return false;
-	}
+interface Discovered {
+	name: string;
+	detected: boolean;
+	models: string[];
 }
 
-async function fetchModelsFor(p: { endpoint: string; modelsPath: string }): Promise<string[]> {
+/** Ask our backend, not the engines: Ollama answers the installed app's origin (tauri.localhost) with 403. */
+async function discover(): Promise<Discovered[] | null> {
 	try {
-		const r = await fetch(`${p.endpoint}${p.modelsPath}`, { signal: AbortSignal.timeout(5000) });
-		const j = await r.json();
-		if (Array.isArray(j.models)) return j.models.map((m: { name: string }) => m.name).filter(Boolean);
-		if (Array.isArray(j.data)) return j.data.map((m: { id: string }) => m.id).filter(Boolean);
-		return [];
+		const r = await fetch(`${API_BASE}/api/llm/discover`, { signal: AbortSignal.timeout(12000) });
+		return r.ok ? ((await r.json()).providers as Discovered[]) : null;
 	} catch {
-		return [];
+		return null;
 	}
 }
 
@@ -97,13 +92,20 @@ export const useLlm = create<LlmStore>()((set, get) => ({
 	probeAll: async () => {
 		if (get().probing) return;
 		set({ probing: true });
-		const results = await Promise.all(
-			PROVIDERS.map(async (p) => ({
+		const found = await discover();
+		const results = PROVIDERS.map((p) => {
+			const hit = found?.find((f) => f.name === p.id);
+			return {
 				...p,
-				status: ((await probeEndpoint(p)) ? "detected" : "not_found") as ProviderState["status"],
-				models: [] as string[],
-			})),
-		);
+				status: (hit?.detected ? "detected" : "not_found") as ProviderState["status"],
+				models: hit?.models ?? [],
+			};
+		});
+		if (!found) {
+			// The backend is not up yet: leave `probed` false so the next connect asks again.
+			set({ providers: results, probing: false });
+			return;
+		}
 		// Restore persisted selection only if that provider is actually detected.
 		const saved = storageGet(PROVIDER_KEY);
 		const savedDetected = results.some((p) => p.name === saved && p.status === "detected");
@@ -116,7 +118,8 @@ export const useLlm = create<LlmStore>()((set, get) => ({
 		const { providers, selectedProvider, selectedModel } = get();
 		const p = providers.find((pr) => pr.name === selectedProvider && pr.status === "detected");
 		if (!p) return;
-		const models = await fetchModelsFor(p);
+		const models = (await discover())?.find((f) => f.name === p.id)?.models;
+		if (!models) return;
 		set({
 			providers: providers.map((pr) => (pr.name === p.name ? { ...pr, models } : pr)),
 		});

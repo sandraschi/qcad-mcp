@@ -43,3 +43,34 @@ def test_request_log_counts_requests_but_not_itself():
 def test_diagnostics_reports_the_configured_port(monkeypatch):
     monkeypatch.setenv("MCP_PORT", "11278")
     assert TestClient(app).get("/api/v1/diagnostics").json()["backend"]["port"] == 11278
+
+
+def test_llm_discover_asks_each_engine_for_its_own_model_list(monkeypatch):
+    import httpx
+
+    from qcad_mcp import server
+
+    replies = {
+        "http://127.0.0.1:11434/api/tags": {"models": [{"name": "qwen3:8b"}]},
+        "http://127.0.0.1:1234/v1/models": {"data": [{"id": "local-model"}]},
+    }
+
+    class FakeClient:
+        def __init__(self, **_):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_):
+            return None
+
+        async def get(self, url):
+            return httpx.Response(200, json=replies[url]) if url in replies else httpx.Response(404)
+
+    monkeypatch.setitem(server._llm_settings, "ollama_url", "http://127.0.0.1:11434")
+    monkeypatch.setattr(server.httpx, "AsyncClient", FakeClient)
+    found = {
+        p["name"]: (p["detected"], p["models"]) for p in TestClient(app).get("/api/llm/discover").json()["providers"]
+    }
+    assert found == {"ollama": (True, ["qwen3:8b"]), "lmstudio": (True, ["local-model"]), "vllm": (False, [])}

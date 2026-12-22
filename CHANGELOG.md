@@ -14,6 +14,9 @@ All notable changes to the QCAD MCP server and webapp.
 - Starting the desktop app no longer stops a `qcad-mcp-backend.exe` that an AI client is using; a leftover
   backend is stopped only when the port is taken.
 - Download links on the AI Agent, Batch, Blocks and Depot pages work in the desktop app.
+- The desktop app finds Ollama, LM Studio and vLLM, so Chat, AI Demo and plan generation work there. Ollama refused
+  the app's own requests; the backend asks now. LM Studio and vLLM are asked at the address they really use.
+- The dashboard loads its data once the backend is up, instead of staying on "Not installed" and 0 files.
 - The bundle and the installer now contain the CAD skill and the furniture block library.
 - The bundle declares `psutil`, so diagnostics report CPU, memory and disk there too.
 - Both manifests list the 12 tools the server has, not the 42 from before 0.5.0.

@@ -358,10 +358,12 @@ async def llm_discover():
         models: list = []
         try:
             async with httpx.AsyncClient(timeout=3) as client:
-                r = await client.get(base.rstrip("/") + "/api/tags")
+                # Ollama has its own list; LM Studio and vLLM speak the OpenAI API.
+                path, key, field = ("/api/tags", "models", "name") if name == "ollama" else ("/v1/models", "data", "id")
+                r = await client.get(base.rstrip("/") + path)
                 if r.status_code == 200:
+                    models = [m[field] for m in r.json().get(key, []) if m.get(field)]
                     detected = True
-                    models = [m.get("name", "") for m in r.json().get("models", []) if m.get("name")]
         except Exception as e:
             logger.debug("LLM discover %s failed: %s", name, e)
         providers.append({"name": name, "url": base, "detected": detected, "models": models})

@@ -2,6 +2,7 @@ import { Download, MessageCircle, Send, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { API_BASE } from "../lib/api";
 import { sendLlmChat } from "../lib/llm";
+import { useConnection } from "../store/connection";
 import { llmAvailable, useLlm } from "../store/llm";
 
 interface Message {
@@ -44,6 +45,7 @@ export default function FloatingChat() {
 	const selectedModel = useLlm((s) => s.selectedModel);
 	const probed = useLlm((s) => s.probed);
 	const probeAll = useLlm((s) => s.probeAll);
+	const connected = useConnection((s) => s.state === "connected");
 	const selectModel = useLlm((s) => s.selectModel);
 	const modelList = providers.find((p) => p.models.length > 0)?.models ?? [];
 
@@ -68,8 +70,8 @@ export default function FloatingChat() {
 	}, [chat]);
 
 	useEffect(() => {
-		if (!probed) void probeAll();
-	}, [probed, probeAll]);
+		if (connected && !probed) void probeAll();
+	}, [connected, probed, probeAll]);
 
 	// Backend truth first (Settings owns it) — one-shot sync, then the store rules.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: one-shot backend sync on mount; selectedModel is an intentional one-shot guard.

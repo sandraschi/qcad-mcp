@@ -21,3 +21,6 @@ First installer since 0.4.0 (0.5.0 shipped only the bundle).
 - **The server opens the QCAD GUI at startup** when QCAD is installed, also during `just mcpb-pack`. The installer
   build sets `QCAD_TAURI=1` to avoid it.
 - Bundle: `STDIO OK`, 12 tools, from a clean unpack.
+- **First smoke run passed 12/12, but its screenshots showed two bugs:** the dashboard kept its empty first answer
+  because it loads before the backend is up, and Settings reported "Not found" for a running Ollama (HTTP 403 for the
+  origin `http://tauri.localhost`). Both fixed, then rebuilt and tested again.
