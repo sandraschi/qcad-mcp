@@ -33,6 +33,10 @@ a = Analysis(
         "qcad_mcp.tools",
         "qcad_mcp.services.qcad_pro",
         "_strptime",
+        # matplotlib picks the backend by file format at runtime, so PyInstaller does not see these.
+        "matplotlib.backends.backend_agg",
+        "matplotlib.backends.backend_pdf",
+        "matplotlib.backends.backend_svg",
     ],
     hookspath=[],
     hooksconfig={},
