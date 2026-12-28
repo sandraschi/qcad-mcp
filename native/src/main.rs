@@ -46,7 +46,7 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("error building tauri application")
         .run(|app, event| {
-            if let tauri::RunEvent::Exit = event {
+            if let tauri::RunEvent::Exit | tauri::RunEvent::ExitRequested { .. } = event {
                 // Gate G: kill + wait to release exe lock before NSIS uninstall
                 stop_managed_child(&app.state::<BackendProcess>());
             }
